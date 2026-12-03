@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIRA EDIT | የፎቶ ኤዲቲንግ፣ ፕሪሴቶች እና የኦንላይን ሥራዎች</title>
+  <style>
+    :root {
+      --bg: #07090f;
+      --card: rgba(18, 24, 38, 0.80);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --accent: #24A1DE;
+      --accent-2: #a855f7;
+      --gold: #f59e0b;
+      --green: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* የሚንቀሳቀስ እና የሚያበራ ባክግራውንድ */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(36, 161, 222, 0.24), transparent 45%),
+        radial-gradient(circle at 85% 18%, rgba(168, 85, 247, 0.22), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.14), transparent 52%),
+        linear-gradient(180deg, #07090f 0%, #0b101b 50%, #07090f 100%);
+      animation: bgPulse 12s ease-in-out infinite alternate;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 90%);
+    }
+
+    @keyframes bgPulse {
+      0% { filter: hue-rotate(0deg) scale(1); }
+      100% { filter: hue-rotate(24deg) scale(1.04); }
+    }
+
+    header {
+      text-align: center;
+      padding: 60px 20px 45px;
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(8px);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(36, 161, 222, 0.14);
+      color: #7dd3fc;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      border: 1px solid rgba(36, 161, 222, 0.35);
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 6vw, 3.2rem);
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+      font-weight: 800;
+    }
+
+    h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      max-width: 650px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      color: #fff;
+      text-decoration: none;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      border: none;
+      cursor: pointer;
+      transition: 0.25s ease;
+      box-shadow: 0 8px 24px rgba(36, 161, 222, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(36, 161, 222, 0.5);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      color: var(--text);
+      text-decoration: none;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 1rem;
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: rgba(36, 161, 222, 0.12);
+    }
+
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 36px 20px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 42px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      padding: 20px;
+      border-radius: 14px;
+      text-align: center;
+      border: 1px solid var(--card-border);
+    }
+
+    .stat-box h3 { color: var(--gold); font-size: 1.5rem; margin-bottom: 4px; }
+    .stat-box p { color: var(--muted); font-size: 0.9rem; }
+
+    .section-title {
+      font-size: 1.45rem;
+      margin-bottom: 18px;
+      border-left: 4px solid var(--accent);
+      padding-left: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 42px;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      padding: 22px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      transition: 0.25s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(36, 161, 222, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .card h3 { margin-bottom: 8px; color: #fff; font-size: 1.1rem; }
+    .card p { color: var(--muted); font-size: 0.94rem; }
+
+    /* ጎን ለጎን (Side-by-Side) የፎቶ ለውጥ ማሳያ እንደ ቅድሙ ፖስቶች */
+    .compare-panel {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 42px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .photo-box {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #0f172a;
+    }
+
+    .photo-tag {
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    .photo-visual {
+      height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 16px;
+      transition: all 0.35s ease;
+    }
+
+    /* ከዚህ በፊት (መነሻ ፎቶ) */
+    .visual-before {
+      background: linear-gradient(160deg, #475569 0%, #334155 55%, #1e293b 100%);
+      filter: contrast(0.82) saturate(0.55) brightness(0.92);
+    }
+
+    /* ከዚህ በኋላ (ኤዲት የተደረገ ፎቶ) */
+    .visual-after {
+      background: linear-gradient(160deg, #0284c7 0%, #9333ea 55%, #f59e0b 100%);
+      filter: contrast(1.16) saturate(1.35) brightness(1.06);
+    }
+
+    .preset-switch-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      justify-content: center;
+    }
+
+    .preset-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .preset-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* የታመኑ የኦንላይን ሥራዎች ክፍል */
+    .jobs-box {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(36, 161, 222, 0.12));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 42px;
+    }
+
+    .jobs-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .trusted-pill {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .widget-box {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      padding: 22px;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      margin-bottom: 42px;
+      text-align: center;
+    }
+
+    .promo-banner {
+      background: linear-gradient(135deg, rgba(36, 161, 222, 0.16), rgba(168, 85, 247, 0.16));
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(36, 161, 222, 0.4);
+      padding: 32px 22px;
+      border-radius: 18px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .promo-banner h2 { margin-bottom: 10px; font-size: 1.6rem; }
+    .promo-banner p { color: var(--muted); margin-bottom: 18px; }
+
+    .link-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: rgba(7, 9, 15, 0.78);
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      margin-bottom: 18px;
+    }
+
+    .link-box code { color: #7dd3fc; font-size: 1rem; }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 26px 20px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--card-border);
+    }
+
+    footer a { color: #7dd3fc; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-canvas"></div>
+  <div class="bg-grid"></div>
+
+  <header>
+    <div class="badge">🔥 23,259+ ተከታዮች ያሉት ታዋቂ ቻናል</div>
+    <h1>FIRA <span>EDIT</span></h1>
+    <p class="subtitle">
+      ተራ ፎቶዎችዎን በስልክዎ ብቻ ወደ ፕሮፌሽናል ጥበብ ይቀይሩ! ምርጥ የ Color Grading ፕሪሴቶች (.dng)፣ ጎን ለጎን Before & After ንጽጽሮች፣ የኤዲቲንግ አፖች እና <strong>የታመኑ የኦንላይን ሥራዎች</strong> የሚለቀቁበት ቻናል።
+    </p>
+    <div class="btn-row">
+      <a href="https://t.me/firaedit" target="_blank" rel="noopener noreferrer" class="btn-primary">
+        📲 በቴሌግራም ይቀላቀሉ (@firaedit)
+      </a>
+      <a href="#online-jobs" class="btn-secondary">💼 የኦንላይን ሥራዎች</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- ስታቲስቲክስ -->
+    <div class="stats">
+      <div class="stat-box">
+        <h3>23.2K+</h3>
+        <p>ንቁ ቤተሰቦች</p>
+      </div>
+      <div class="stat-box">
+        <h3>.DNG</h3>
+        <p>ነፃ Lightroom ፕሪሴቶች</p>
+      </div>
+      <div class="stat-box">
+        <h3>💼 Verified</h3>
+        <p>የታመኑ የኦንላይን ሥራዎች</p>
+      </div>
+      <div class="stat-box">
+        <h3>@fira_ko3</h3>
+        <p>ቀጥታ ግንኙነት / Ads</p>
+      </div>
+    </div>
+
+    <!-- ከየት ወደ የት እንደሚቀየር (Side-by-Side Comparison) -->
+    <h2 class="section-title">ከየት ወደ የት ይቀየራል? (Before ➔ After)</h2>
+    <div class="compare-panel">
+      <p style="color: var(--muted); font-size: 0.95rem;">
+        በቻናላችን ላይ እንደሚታዩት ጎን ለጎን ንጽጽሮች፣ ፎቶው ከመነሻው (ግራ) ወደ ኤዲት የተደረገው ፕሪሴት ውጤት (ቀኝ) እንዴት እንደሚቀየር ይመልከቱ፦
+      </p>
+
+      <div class="compare-grid">
+        <!-- ግራ፡ ከዚህ በፊት -->
+        <div class="photo-box">
+          <div class="photo-tag">
+            <span>⬅️ BEFORE (መነሻ ፎቶ)</span>
+            <span style="color:#cbd5e1;">Original</span>
+          </div>
+          <div id="beforeVisual" class="photo-visual visual-before">
+            <p style="font-size:1.15rem; font-weight:700; margin-bottom:6px;">መደበኛ / ያልተስተካከለ</p>
+            <p style="font-size:0.88rem; color:#e2e8f0;">ዝቅተኛ ቀለም፣ ደብዛዛ ብርሃን እና ያልተመጣጠነ Contrast</p>
+          </div>
+        </div>
+
+        <!-- ቀኝ፡ ከዚህ በኋላ -->
+        <div class="photo-box">
+          <div class="photo-tag">
+            <span>AFTER (ኤዲት የተደረገ) ➔</span>
+            <span id="presetBadge" style="color:#fde047;">firaedit .dng</span>
+          </div>
+          <div id="afterVisual" class="photo-visual visual-after">
+            <p id="afterTitle" style="font-size:1.15rem; font-weight:800; margin-bottom:6px;">ፕሮፌሽናል ቀለም እና ድባብ</p>
+            <p id="afterDesc" style="font-size:0.88rem; color:#fff;">ደማቅ ቀለሞች፣ ጥርት ያለ ብርሃን እና የ .dng ፕሪሴት ውጤት</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="preset-switch-bar">
+        <button class="preset-btn active" onclick="applyPreset('dng', this)">🎨 FIRAEDIT .DNG Style</button>
+        <button class="preset-btn" onclick="applyPreset('warm', this)">🌅 Warm Golden Tone</button>
+        <button class="preset-btn" onclick="applyPreset('cool', this)">❄️ Cyan & Deep Contrast</button>
+      </div>
+    </div>
+
+    <!-- የታመኑ የኦንላይን ሥራዎች ክፍል -->
+    <h2 class="section-title" id="online-jobs">የተመረጡ እና የታመኑ የኦንላይን ሥራዎች</h2>
+    <div class="jobs-box">
+      <div class="jobs-header">
+        <h3 style="font-size: 1.2rem; color: #fff;">💼 በቻናላችን የሚለቀቁ የኦንላይን ሥራ እድሎች</h3>
+        <span class="trusted-pill">✅ የተመረጡ / የታመኑ ዕድሎች</span>
+      </div>
+      <p style="color: var(--muted); margin-bottom: 18px;">
+        በ <strong>FIRA EDIT</strong> ቻናል ላይ ከፎቶ ኤዲቲንግ በተጨማሪ አዳዲስ እና ታማኝነታቸው የተረጋገጡ የኦንላይን ሥራዎች እና የገቢ ምንጭ መረጃዎችን ለተከታዮቻችን እናጋራለን።
+      </p>
+      <div class="grid-3" style="margin-bottom: 0;">
+        <div class="card">
+          <h3>🖼️ የፎቶ ኤዲቲንግ እና ዲዛይን</h3>
+          <p>ለሶሻል ሚዲያ፣ ለንግድ ሥራዎች እና ለግለሰቦች ፎቶ ማስተካከልና ቀላል ዲዛይን መሥራት የሚቻልባቸው አማራጮች።</p>
+        </div>
+        <div class="card">
+          <h3>🌐 የርቀት እና የኦንላይን ሥራዎች</h3>
+          <p>በስልክ ወይም በኢንተርኔት ሊሠሩ የሚችሉ የተመረጡ የኦንላይን ሥራ ዕድሎች እና ጠቃሚ መመሪያዎች።</p>
+        </div>
+        <div class="card">
+          <h3>📢 ፈጣን ማሳወቂያ በቴሌግራም</h3>
+          <p>አዳዲስ የታመኑ የኦንላይን ሥራዎች ሲወጡ ሳይዘገዩ በቀጥታ በ <strong>@firaedit</strong> ቻናል ያገኛሉ።</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- የቴሌግራም ፖስት ማሳያ -->
+    <h2 class="section-title">ከቻናላችን ፖስቶች</h2>
+    <div class="widget-box">
+      <p style="margin-bottom: 14px; color: var(--muted);">
+        የሚፈልጉትን ፖስት ቁጥር ከ <code>firaedit/</code> በኋላ በመቀየር በቀጥታ ማሳየት ይችላሉ፦
+      </p>
+      <script async src="https://telegram.org/js/telegram-widget.js?22"
+              data-telegram-post="firaedit/1"
+              data-width="100%"
+              data-dark="1">
+      </script>
+    </div>
+
+    <!-- መስተዋወቂያ እና ሊንክ -->
+    <div class="promo-banner">
+      <h2>ዛሬውኑ የ FIRA EDIT ቤተሰብ ይሁኑ!</h2>
+      <p>
+        ነፃ ፕሪሴቶችን፣ የ Before & After ኤዲቶችን እና የታመኑ የኦንላይን ሥራዎችን ለማግኘት ይቀላቀሉ። ለማስታወቂያ (Ads) በባለቤቱ <a href="https://t.me/fira_ko3" target="_blank" style="color:#7dd3fc;">@fira_ko3</a> ወይም በ <a href="https://telega.io/c/firaedit" target="_blank" style="color:#7dd3fc;">Telega.io</a> ያግኙን።
+      </p>
+      <div class="link-box">
+        <code id="tgLink">https://t.me/firaedit</code>
+        <button class="copy-btn" onclick="copyLink()">📋 Copy Link</button>
+      </div>
+      <br>
+      <a href="https://t.me/firaedit" target="_blank" rel="noopener noreferrer" class="btn-primary">
+        ወደ ቻናሉ ይግቡ ➔
+      </a>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 FIRA EDIT | ኦፊሴላዊ ሊንክ፦ <a href="https://t.me/firaedit" target="_blank">https://t.me/firaedit</a></p>
+  </footer>
+
+  <script>
+    function applyPreset(type, btn) {
+      const badge = document.getElementById('presetBadge');
+      const afterVisual = document.getElementById('afterVisual');
+      const afterTitle = document.getElementById('afterTitle');
+      const afterDesc = document.getElementById('afterDesc');
+
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      if (type === 'warm') {
+        badge.textContent = 'Warm Golden .dng';
+        afterVisual.style.background = 'linear-gradient(160deg, #ea580c 0%, #f59e0b 60%, #fde047 100%)';
+        afterTitle.textContent = 'ሞቅ ያለ ወርቃማ ድባብ';
+        afterDesc.textContent = 'ለ Portrait እና ለውጪ ፎቶዎች የሚስማማ ሞቅ ያለ የቀለም ሚዛን';
+      } else if (type === 'cool') {
+        badge.textContent = 'Cyan & Contrast .dng';
+        afterVisual.style.background = 'linear-gradient(160deg, #06b6d4 0%, #2563eb 60%, #7c3aed 100%)';
+        afterTitle.textContent = 'ጥርት ያለ Cyan & Contrast';
+        afterDesc.textContent = 'ዘመናዊ እና ኃይለኛ የቀለም ንጽጽር ያለው የኤዲቲንግ ስታይል';
+      } else {
+        badge.textContent = 'firaedit .dng';
+        afterVisual.style.background = 'linear-gradient(160deg, #0284c7 0%, #9333ea 55%, #f59e0b 100%)';
+        afterTitle.textContent = 'ፕሮፌሽናል ቀለም እና ድባብ';
+        afterDesc.textContent = 'ደማቅ ቀለሞች፣ ጥርት ያለ ብርሃን እና የ .dng ፕሪሴት ውጤት';
+      }
+    }
+
+    function copyLink() {
+      const text = document.getElementById('tgLink').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('ሊንኩ ተቀድቷል፦ ' + text);
+      }).catch(() => {
+        prompt('ሊንኩን ይቅዱ፦', text);
+      });
+    }
+  </script>
+
+</body>
+</html>
